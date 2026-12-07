@@ -1026,16 +1026,12 @@ button:hover {
 
     .horse {
         display: grid !important;
-        grid-template-columns:
-            28px
-            30px
-            minmax(0, 1fr)
-            75px;
-        gap: 5px;
+        grid-template-columns: 28px 30px minmax(0, 1fr) 100px;
+        gap: 4px;
         align-items: center;
         width: 100%;
         min-width: 0;
-        padding: 10px 6px;
+        padding: 10px 4px;
     }
 
     .horse-frame {
@@ -1061,18 +1057,20 @@ button:hover {
     }
 
     .horse-name .horse-info {
-        font-size: 10px;
-        text-align: right;
+        font-size: 12px;
+        text-align: left;
         margin-top: 4px;
         white-space: normal;
     }
 
     .horse > .horse-info {
-        width: 75px;
+        width: 100%;
         min-width: 0;
+        max-width: 100%;
         font-size: 11px;
         text-align: right;
         white-space: nowrap;
+        overflow: visible;
     }
 
     .odds {
@@ -1146,8 +1144,8 @@ button:hover {
 @media (max-width: 500px) {
 
     .horse {
-        gap: 7px;
-        padding: 11px 8px;
+        gap: 4px;
+        padding: 10px 4px;
     }
 
     .horse-info {
@@ -1155,7 +1153,7 @@ button:hover {
     }
 
     .odds {
-        font-size: 15px;
+        font-size: 14px;
     }
 }
 
