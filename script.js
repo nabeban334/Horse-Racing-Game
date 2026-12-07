@@ -195,6 +195,11 @@ function generateHorses() {
             name: generateHorseName(usedNames),
             style: style,
             ability: ability,
+
+            speed: speed,
+            stamina: stamina,
+            power: power,
+
             ground: {
                 turf: turf,
                 dirt: dirt
@@ -1364,85 +1369,6 @@ function drawWeightedHorse(horses) {
     return weights[weights.length - 1].horse;
 }
 
-// 全馬の着順を決める
-function simulateFinishOrder(horses, isBigUpset = false) {
-
-    // 通常レース
-    if (!isBigUpset) {
-        const remaining = [...horses];
-        const results = [];
-
-        while (remaining.length > 0) {
-            const selected = drawWeightedHorse(remaining);
-
-            results.push(selected);
-
-            const index = remaining.findIndex(
-                horse => horse.number === selected.number
-            );
-
-            remaining.splice(index, 1);
-        }
-
-        return results;
-    }
-
-    // 大波乱レース
-    // 単勝オッズが高い順（人気が低い順）に並べる
-    const sortedByOdds = [...horses].sort(
-        (a, b) => b.odds - a.odds
-    );
-
-    // 人気下位5頭を候補にする
-    const outsiderPool = sortedByOdds.slice(
-        0,
-        Math.min(5, horses.length)
-    );
-
-    const remainingOutsiders = [...outsiderPool];
-    const results = [];
-
-    // 人気下位5頭から3頭を抽選
-    while (
-        results.length < 3 &&
-        remainingOutsiders.length > 0
-    ) {
-        const selected = drawWeightedHorse(
-            remainingOutsiders
-        );
-
-        results.push(selected);
-
-        const index = remainingOutsiders.findIndex(
-            horse => horse.number === selected.number
-        );
-
-        remainingOutsiders.splice(index, 1);
-    }
-
-    // 4着以下は残りの全出走馬から通常どおり抽選
-    const selectedNumbers = new Set(
-        results.map(horse => horse.number)
-    );
-
-    const remaining = horses.filter(
-        horse => !selectedNumbers.has(horse.number)
-    );
-
-    while (remaining.length > 0) {
-        const selected = drawWeightedHorse(remaining);
-
-        results.push(selected);
-
-        const index = remaining.findIndex(
-            horse => horse.number === selected.number
-        );
-
-        remaining.splice(index, 1);
-    }
-
-    return results;
-}
 
 // 馬券を購入する
 function addBet() {
@@ -1810,96 +1736,158 @@ currentHorses = calculateOdds(horses);
     "block";
 }
 
-// レースを実行する
-function startRace() {
-    if (raceStarted) return;
-
-    raceStarted = true;
-
-    // 1%の確率で大波乱イベント発生
-    isBigUpsetRace = Math.random() < 0.03;
-    //isBigUpsetRace = true
-
-    // 着順を最初に決定しておく
-    const results = simulateFinishOrder(
-        currentHorses,
-        isBigUpsetRace
-    );
-
-    // 出走表と馬券購入欄を隠す
-    document.getElementById("race-preparation").style.display =
-        "none";
-
-    // 結果画面はまだ表示しない
-    document.getElementById("result-section").style.display =
-        "none";
-
-    // アニメーション画面を表示
-    document.getElementById("race-animation-section").style.display =
-        "block";
-
-    window.scrollTo(0, 0);
-
-    // アニメーション開始
-    startRaceAnimation(results);
-}
 
 
 // レースアニメーションを開始する
 function startRaceAnimation(results) {
+
     const container =
         document.getElementById("animation-horses");
 
     const ranking =
         document.getElementById("animation-ranking");
 
-    container.innerHTML = "";
+    const track =
+        document.getElementById("race-track");
 
-    // 芝・ダートに応じて地面の色を変更
-    const race = raceSchedule[currentRace - 1];
-    const track = document.getElementById("race-track");
+    const timeDisplay =
+        document.getElementById("animation-race-time");
 
-    if (race.ground === "ダート") {
-        track.style.background = `
-            repeating-linear-gradient(
-                to bottom,
-                #b58b59 0px,
-                #b58b59 35px,
-                #a47a4c 35px,
-                #a47a4c 70px
-            )
-        `;
-    } else {
-        track.style.background = `
-            repeating-linear-gradient(
-                to bottom,
-                #278b43 0px,
-                #278b43 35px,
-                #217b3a 35px,
-                #217b3a 70px
-            )
-        `;
-    }
-
-    ranking.textContent = "レース開始！";
-
-    const duration = 18000;
-    const startTime = performance.now();
-
-    // レース結果へ進むボタン
     const skipButton =
         document.getElementById("skip-race-button");
 
+    container.innerHTML = "";
+
+    // =================================
+    // レース情報
+    // =================================
+
+    const race = raceSchedule[currentRace - 1];
+
+    const distanceText = String(race.distance || "");
+
+    const distance =
+        parseInt(distanceText.replace(/[^\d]/g, "")) ||
+        parseInt(
+            `${race.name || ""} ${race.raceName || ""}`
+                .match(/\d{3,4}/)?.[0]
+        ) ||
+        1600;
+
+    let averageSpeed =
+        race.ground === "ダート" ? 15.5 : 16.2;
+
+    if (
+        todayGroundCondition === "重" ||
+        todayGroundCondition === "不良"
+    ) {
+        averageSpeed *= 0.97;
+
+    } else if (todayGroundCondition === "稍重") {
+
+        averageSpeed *= 0.99;
+    }
+
+    const timeVariation =
+        0.99 + Math.random() * 0.02;
+
+    // 実際のレースタイム
+    const raceTimeSeconds =
+        distance / averageSpeed / timeVariation;
+
+    // アニメーション時間は約20秒
+    const duration = 20000;
+
+    function formatRaceTime(seconds) {
+
+        const minutes = Math.floor(seconds / 60);
+
+        const remainingSeconds =
+            (seconds % 60).toFixed(1);
+
+        return (
+            `${minutes}:` +
+            remainingSeconds.padStart(4, "0")
+        );
+    }
+
+    track.dataset.surface = race.ground;
+
+    // =================================
+    // トラッキングシステム
+    // =================================
+
+    const oldTracking =
+        document.getElementById("race-tracking-panel");
+
+    if (oldTracking) {
+        oldTracking.remove();
+    }
+
+    const trackingPanel = document.createElement("div");
+
+    trackingPanel.id = "race-tracking-panel";
+
+    trackingPanel.innerHTML = `
+        <div class="tracking-header">
+            <span>TRACKING SYSTEM</span>
+            <span class="tracking-live">LIVE</span>
+        </div>
+
+        <div id="tracking-lane"></div>
+    `;
+
+    track.insertAdjacentElement(
+        "afterend",
+        trackingPanel
+    );
+
+    const trackingLane =
+        document.getElementById("tracking-lane");
+
+    trackingLane.style.height = "150px";
+
+    // =================================
+    // アニメーションの状態
+    // =================================
+
+    ranking.textContent = "レース開始！";
+    timeDisplay.textContent = "0:00.0";
+
+    let startTime = null;
+    
     let animationFinished = false;
 
+    const startDelay = 2000;
+
+    // レース結果へ進む
     skipButton.onclick = function() {
+
         if (animationFinished) return;
 
         animationFinished = true;
+
+        timeDisplay.textContent =
+            formatRaceTime(raceTimeSeconds);
+
         finishRaceAnimation(results);
     };
 
+    // =================================
+    // 滑らかな変化を作る関数
+    // =================================
+
+    function smoothStep(value) {
+
+        const t = Math.max(0, Math.min(1, value));
+
+        return t * t * (3 - 2 * t);
+    }
+
+    // =================================
     // 馬ごとのアニメーション情報
+    // =================================
+
     const animationHorses = currentHorses.map(
         (horse, index) => {
 
@@ -1908,8 +1896,8 @@ function startRaceAnimation(results) {
             );
 
             const element = document.createElement("div");
-            element.className = "animated-horse";
 
+            element.className = "animated-horse";
             element.style.width = "70px";
 
             const frameColors = {
@@ -1934,37 +1922,188 @@ function startRaceAnimation(results) {
                 <span class="horse-icon">🐎</span>
             `;
 
+            element.querySelector(".horse-icon").style.animationDelay =
+                `${-(Math.random() * 0.28).toFixed(2)}s`;
+                element.querySelector(".horse-icon").style.animationPlayState = "paused";
+
             container.appendChild(element);
 
-            // 競馬場の高さに合わせて縦位置を決める
+            // 上部アニメーションの位置
             const trackHeight = container.clientHeight;
             const horseHeight = element.offsetHeight || 25;
 
             const availableHeight =
                 Math.max(0, trackHeight - horseHeight);
 
-            const topPosition =
+            const originalTop =
                 currentHorses.length <= 1
                     ? 0
                     : index * availableHeight /
                         (currentHorses.length - 1);
 
-            element.style.top = `${topPosition}px`;
+            element.style.top = `${originalTop}px`;
 
-            // 実際の着順に応じてゴール時間を設定
+            // トラッキング用マーカー
+            const trackingMarker =
+                document.createElement("span");
+
+            trackingMarker.className = "tracking-marker";
+            trackingMarker.textContent = horse.number;
+
+            trackingMarker.style.backgroundColor =
+                backgroundColor;
+
+            trackingMarker.style.color = textColor;
+
+            trackingLane.appendChild(trackingMarker);
+            // スタート前は全馬を75%に配置
+            trackingMarker.style.left = "75%";
+            trackingMarker.style.top = "50%";
+            trackingMarker.style.transform = "translate(-50%, -50%)";
+
+            // 最終着順
+            const safeResultIndex =
+                resultIndex >= 0 ? resultIndex : index;
+
+            // ゴールする時間
             const finishTime =
-                14000 + resultIndex * 180;
+                duration -
+                (results.length - 1 - safeResultIndex) * 90;
+
+            // 脚質ごとの基本位置
+            const stylePosition = {
+                "逃げ": 0.105,
+                "先行": 0.045,
+                "差し": -0.045,
+                "追込": -0.095
+            };
+
+            const baseStyle =
+                stylePosition[horse.style] ?? 0;
+
+            // 能力
+            const speed = horse.speed ?? 80;
+            const stamina = horse.stamina ?? 80;
+            const power = horse.power ?? 80;
+
+            const distanceAptitude =
+                getDistanceAbility(horse);
+
+            const groundAptitude =
+                getGroundAptitude(horse);
+
+            // =================================
+            // 枠順によるトラッキング位置
+            // 0 = 外側、1 = 中側、2 = 内側
+            // =================================
+
+            let laneBase;
+            let laneSpread;
+
+            if (horse.frame <= 2) {
+
+                laneBase = 1.8;
+                laneSpread = 0.22;
+
+            } else if (horse.frame <= 4) {
+
+                laneBase = 1.4;
+                laneSpread = 0.28;
+
+            } else if (horse.frame <= 6) {
+
+                laneBase = 0.9;
+                laneSpread = 0.32;
+
+            } else {
+
+                laneBase = 0.4;
+                laneSpread = 0.3;
+            }
+
+            const laneStart = Math.max(
+                0,
+                Math.min(
+                    2,
+                    laneBase +
+                    (Math.random() - 0.5) * laneSpread
+                )
+            );
+
+            const laneEnd = Math.max(
+                0,
+                Math.min(
+                    2,
+                    laneBase +
+                    (Math.random() - 0.5) * laneSpread * 2
+                )
+            );
+
+            const laneChangeStart =
+                0.25 + Math.random() * 0.3;
+
+            const laneChangeEnd =
+                laneChangeStart + 0.25;
+
+            const phase =
+                Math.random() * Math.PI * 2;
+
+            const variation =
+                (Math.random() - 0.5) * 0.025;
 
             return {
-                horse: horse,
-                element: element,
-                resultIndex: resultIndex,
-                finishTime: finishTime
+                horse,
+                element,
+                resultIndex: safeResultIndex,
+                finishTime,
+                originalTop,
+                index,
+
+                trackingMarker,
+
+                baseStyle,
+
+                speed,
+                stamina,
+                power,
+
+                distanceAptitude,
+                groundAptitude,
+
+                laneStart,
+                laneEnd,
+                laneChangeStart,
+                laneChangeEnd,
+
+                phase,
+                variation
             };
         }
     );
 
+    // =================================
+    // 現在の走行ラインを取得
+    // =================================
+
+    function getCurrentLane(item, raceProgress) {
+
+        const laneChangeProgress =
+            smoothStep(
+                (raceProgress - item.laneChangeStart) /
+                (item.laneChangeEnd - item.laneChangeStart)
+            );
+
+        return (
+            item.laneStart +
+            (item.laneEnd - item.laneStart) *
+            laneChangeProgress
+        );
+    }
+
+    // =================================
     // アニメーションを更新
+    // =================================
+
     function animate(now) {
 
         if (animationFinished) return;
@@ -1974,18 +2113,171 @@ function startRaceAnimation(results) {
             duration
         );
 
-        // 馬ごとの位置を更新
-        animationHorses.forEach(item => {
+        const raceProgress = Math.min(
+            elapsed / duration,
+            1
+        );
 
-            // 実際の着順に従って進行度を計算
+        // =================================
+        // コーナー区間
+        // =================================
+
+        const cornerStart = 0.35;
+        const cornerEnd = 0.68;
+
+        const cornerProgress =
+            smoothStep(
+                (raceProgress - cornerStart) / 0.08
+            ) *
+            (
+                1 -
+                smoothStep(
+                    (raceProgress - cornerEnd) / 0.08
+                )
+            );
+
+        // 実際のレースタイムを進行度に合わせて表示
+        timeDisplay.textContent =
+            formatRaceTime(
+                raceProgress * raceTimeSeconds
+            );
+
+        const trackWidth = container.clientWidth;
+        const trackHeight = container.clientHeight;
+
+        const trackingPositions = [];
+
+        // =================================
+        // 全馬の進行度を先に計算
+        // =================================
+
+        const horseProgresses = animationHorses.map(item => {
+
             const p = Math.min(
                 elapsed / item.finishTime,
                 1
             );
 
-            // 馬の幅を考慮して横位置を計算
-            const trackWidth = container.clientWidth;
+            return {
+                item,
+                p
+            };
+        });
+
+        // =================================
+        // 追い抜き方向を計算
+        // =================================
+
+        const passingEffects = new Map();
+
+        horseProgresses.forEach(data => {
+
+            const item = data.item;
+            const p = data.p;
+
+            const horsesAhead = horseProgresses.filter(other => {
+
+                if (other.item === item) return false;
+
+                return (
+                    other.p > p &&
+                    other.p - p < 0.12
+                );
+            });
+
+            if (horsesAhead.length === 0) {
+
+                passingEffects.set(item, 0);
+                return;
+            }
+
+            const currentLane =
+                getCurrentLane(item, raceProgress);
+
+            let innerCrowding = 0;
+            let outerCrowding = 0;
+
+            horseProgresses.forEach(other => {
+
+                if (other.item === item) return;
+
+                if (Math.abs(other.p - p) > 0.12) {
+                    return;
+                }
+
+                const otherLane =
+                    getCurrentLane(other.item, raceProgress);
+
+                const laneDifference =
+                    otherLane - currentLane;
+
+                if (
+                    laneDifference > 0.05 &&
+                    laneDifference < 0.7
+                ) {
+                    innerCrowding++;
+                }
+
+                if (
+                    laneDifference < -0.05 &&
+                    laneDifference > -0.7
+                ) {
+                    outerCrowding++;
+                }
+            });
+
+            let direction;
+
+            if (innerCrowding < outerCrowding) {
+
+                direction = 1;
+
+            } else if (outerCrowding < innerCrowding) {
+
+                direction = -1;
+
+            } else {
+
+                direction =
+                    item.horse.number % 2 === 0 ? 1 : -1;
+            }
+
+            const phase =
+                (p * 5 + item.phase / (Math.PI * 2)) % 1;
+
+            const passingMotion =
+                Math.max(
+                    0,
+                    Math.sin(phase * Math.PI)
+                );
+
+            const effect =
+                passingMotion *
+                Math.min(1, horsesAhead.length / 2);
+
+            passingEffects.set(
+                item,
+                effect * direction
+            );
+        });
+
+        // =================================
+        // 馬ごとの位置を更新
+        // =================================
+
+        animationHorses.forEach(item => {
+
+            const p = Math.min(
+                elapsed / item.finishTime,
+                1
+            );
+
             const horseWidth = item.element.offsetWidth;
+            const horseHeight = item.element.offsetHeight;
+
+            // =================================
+            // 横から見たレースアニメーション
+            // =================================
 
             const maxLeft = Math.max(
                 0,
@@ -1996,45 +2288,451 @@ function startRaceAnimation(results) {
                 2 + p * Math.max(0, maxLeft - 2);
 
             item.element.style.left = `${position}px`;
+
+            item.element.style.top =
+                `${item.originalTop}px`;
+
+            item.element.style.transform = "none";
+
+            // =================================
+            // 脚質による位置取り
+            // =================================
+
+            let styleEffect = 0;
+
+            if (item.horse.style === "逃げ") {
+
+                styleEffect =
+                    0.13 * (1 - p) - 0.045 * p;
+
+            } else if (item.horse.style === "先行") {
+
+                styleEffect =
+                    0.065 * (1 - p) + 0.015 * p;
+
+            } else if (item.horse.style === "差し") {
+
+                styleEffect =
+                    -0.025 * (1 - p) + 0.055 * p;
+
+            } else if (item.horse.style === "追込") {
+
+                styleEffect =
+                    -0.11 * (1 - p) + 0.09 * p;
+            }
+
+            // =================================
+            // 能力による補正
+            // =================================
+
+            const speedEffect =
+                ((item.speed - 80) / 20) *
+                0.025 * p;
+
+            const staminaEffect =
+                ((item.stamina - 80) / 20) *
+                0.035 * p * p;
+
+            const powerEffect =
+                ((item.power - 80) / 20) *
+                0.012 * p;
+
+            const distanceEffect =
+                ((item.distanceAptitude - 80) / 20) *
+                0.04 * p * p;
+
+            const groundEffect =
+                ((item.groundAptitude - 80) / 20) *
+                0.035 * p * p;
+
+            // =================================
+            // 後半の失速
+            // =================================
+
+            const staminaFatigue =
+                Math.max(0, 70 - item.stamina) /
+                30 * 0.035 * p * p;
+
+            const distanceFatigue =
+                Math.max(0, 70 - item.distanceAptitude) /
+                30 * 0.025 * p * p;
+
+            const groundFatigue =
+                Math.max(0, 70 - item.groundAptitude) /
+                30 * 0.025 * p * p;
+
+            const smallMovement =
+                Math.sin(
+                    p * Math.PI * 2 + item.phase
+                ) * 0.008;
+
+            // =================================
+            // コーナーでの距離ロス
+            // =================================
+
+            const currentLane =
+                getCurrentLane(item, raceProgress);
+
+            const cornerDistanceLoss =
+                currentLane * 0.018 * cornerProgress;
+
+            // =================================
+            // 仮の前後位置
+            // =================================
+
+            let liveProgress =
+                p +
+                styleEffect +
+                speedEffect +
+                staminaEffect +
+                powerEffect +
+                distanceEffect +
+                groundEffect -
+                staminaFatigue -
+                distanceFatigue -
+                groundFatigue -
+                cornerDistanceLoss +
+                item.variation * Math.sin(p * Math.PI) +
+                smallMovement;
+
+            // =================================
+            // 馬群のまとまり
+            // =================================
+
+            const nearbyHorses =
+                horseProgresses.filter(data => {
+
+                    if (data.item === item) return false;
+
+                    return Math.abs(data.p - p) < 0.12;
+                });
+
+            if (nearbyHorses.length > 0) {
+
+                const averageProgress =
+                    nearbyHorses.reduce(
+                        (sum, data) => sum + data.p,
+                        0
+                    ) / nearbyHorses.length;
+
+                liveProgress =
+                    liveProgress * 0.85 +
+                    averageProgress * 0.15;
+            }
+
+            // =================================
+            // 最終着順への収束
+            // =================================
+
+            const convergence =
+                smoothStep((p - 0.72) / 0.28);
+
+            const finalProgress =
+                0.95 - item.resultIndex * 0.025;
+
+            const finalLiveProgress =
+                liveProgress * (1 - convergence) +
+                finalProgress * convergence;
+
+            // この時点では相対的な進行度だけ保存する
+            const trackingX = finalLiveProgress;
+
+            // =================================
+            // 内・外の位置取り
+            // =================================
+
+            // 基本の走行ラインを維持する
+            let lanePosition =
+            getCurrentLane(item, raceProgress);
+
+            // 追い抜き時の移動は控えめにする
+            const passingEffect =
+            passingEffects.get(item) || 0;
+
+            lanePosition += passingEffect * 0.12;
+
+            // 範囲内に収める
+            lanePosition = Math.max(
+                0,
+                Math.min(2, lanePosition)
+            );
+
+            trackingPositions.push({
+                item,
+                x: trackingX,
+                lane: lanePosition
+            });
         });
 
-        // 現在の位置順に並べる
-        const liveRanking = [...animationHorses].sort(
-            (a, b) => {
+        // =================================
+        // 馬群を追いかけるカメラ
+        // 中央に密集してから徐々に隊列を形成
+        // =================================
 
-                const aPosition =
-                    parseFloat(a.element.style.left);
+        // 先頭馬の進行度
+        const leaderProgress = Math.max(
+            ...trackingPositions.map(data => data.x)
+        );
 
-                const bPosition =
-                    parseFloat(b.element.style.left);
 
-                // 同じ位置なら実際の着順を優先
-                return (
-                    bPosition - aPosition ||
-                    a.resultIndex - b.resultIndex
+        // 隊列形成の進行度
+        // 最初の45%を使ってゆっくり広がる
+        const formationProgress = smoothStep(
+            (raceProgress - 0.05) / 0.40
+        );
+
+        trackingPositions.forEach(data => {
+
+            // 先頭馬との相対的な進行度
+            const relativePosition =
+            data.x - leaderProgress;
+
+            // 最終的な横位置
+            const targetX =
+            75 + relativePosition * 300;
+
+
+            // 最初は全馬を75%付近に集める
+                const initialX = 75;
+
+                data.x =
+                initialX +
+                (targetX - initialX) * formationProgress;
+
+                // 内外も中央から徐々に広げる
+                const initialLane = 1;
+
+                data.lane =
+
+                initialLane +
+                (data.lane - initialLane) * formationProgress;
+
+                data.x = Math.max(
+                    5,
+                    Math.min(90, data.x)
                 );
-            }
+            });
+
+
+        // =================================
+        // マーカーの位置を更新
+        // =================================
+
+        trackingPositions.forEach(data => {
+
+            const marker = data.item.trackingMarker;
+
+            marker.style.left = `${data.x}%`;
+
+            const markerHeight =
+                marker.offsetHeight || 24;
+
+            const availableHeight =
+                Math.max(
+                    0,
+                    trackingLane.clientHeight - markerHeight
+                );
+
+            marker.style.top =
+                `${data.lane / 2 * availableHeight}px`;
+
+            marker.style.transform = "translate(-50%, -50%)";
+        });
+
+        // =================================
+        // 現在の順位を表示
+        // =================================
+
+        const liveRanking = [...trackingPositions];
+
+        liveRanking.sort(
+            (a, b) => b.x - a.x
         );
 
         ranking.textContent =
             "現在の先頭集団：" +
             liveRanking.slice(0, 5)
-                .map((item, index) =>
-                    `${index + 1}位 ${item.horse.number}番`
+                .map((data, index) =>
+                    `${index + 1}位 ${data.item.horse.number}番`
                 )
                 .join("　");
 
-        // 18秒経過したら終了
+        // =================================
+        // レース終了
+        // =================================
+
         if (elapsed < duration) {
+
             requestAnimationFrame(animate);
 
         } else {
+
             animationFinished = true;
+
+            timeDisplay.textContent =
+                formatRaceTime(raceTimeSeconds);
+
             finishRaceAnimation(results);
         }
     }
 
-    requestAnimationFrame(animate);
+    // スタートまで2秒待つ
+    setTimeout(() => {
+
+        if (animationFinished) return;
+
+        // 馬のアニメーションを開始
+        document.querySelectorAll(".horse-icon").forEach(icon => {
+            icon.style.animationPlayState = "running";
+        });
+
+        startTime = performance.now();
+
+        requestAnimationFrame(animate);
+
+    }, startDelay);
+}
+
+// レースの着順を決定する
+function simulateFinishOrder(horses, isBigUpset = false) {
+    const remainingHorses = [...horses];
+    const results = [];
+
+    // 通常時は能力をもとに抽選する
+    // 大波乱時は人気薄の馬が上位に来やすくする
+    if (isBigUpset && remainingHorses.length >= 5) {
+        const sortedByOdds = [...remainingHorses].sort(
+            (a, b) => b.odds - a.odds
+        );
+
+        const upsetCandidates = sortedByOdds.slice(0, 5);
+
+        while (results.length < 3) {
+            const index = randomInt(0, upsetCandidates.length - 1);
+            const horse = upsetCandidates.splice(index, 1)[0];
+
+            if (horse) {
+                results.push(horse);
+
+                const removeIndex = remainingHorses.indexOf(horse);
+                if (removeIndex !== -1) {
+                    remainingHorses.splice(removeIndex, 1);
+                }
+            }
+        }
+    }
+
+    // 残りの馬を能力に応じて抽選
+    while (remainingHorses.length > 0) {
+        const horse = drawWeightedHorse(remainingHorses);
+
+        results.push(horse);
+
+        const index = remainingHorses.indexOf(horse);
+        remainingHorses.splice(index, 1);
+    }
+
+    return results;
+}
+
+// レースを開始する
+function startRace() {
+    if (raceStarted) return;
+
+    raceStarted = true;
+    document.body.classList.add("race-running");
+
+    // 3%の確率で大波乱イベント発生
+    isBigUpsetRace = Math.random() < 0.03;
+
+    const race = raceSchedule[currentRace - 1];
+
+    const results = simulateFinishOrder(
+        currentHorses,
+        isBigUpsetRace
+    );
+
+    const winningTime = calculateWinningTime(
+        race.distance,
+        race.ground,
+        todayGroundCondition
+    );
+
+    results.forEach((horse, index) => {
+        horse.margin =
+            index === 0
+                ? "—"
+                : generateFinishMargin(index, results.length);
+    });
+
+    results[0].winningTime = formatRaceTime(winningTime);
+
+    document.getElementById("race-preparation").style.display =
+        "none";
+
+    document.getElementById("result-section").style.display =
+        "none";
+
+    document.getElementById("race-animation-section").style.display =
+        "block";
+
+    window.scrollTo(0, 0);
+
+    startRaceAnimation(results);
+}
+
+// 勝ちタイムを計算する
+function calculateWinningTime(distance, surface, condition) {
+    // 距離ごとの基準タイム（秒）
+    const baseTimes = {
+        1000: 58,
+        1200: 70,
+        1400: 82,
+        1600: 95,
+        1800: 108,
+        2000: 120,
+        2200: 133,
+        2400: 146,
+        2500: 153,
+        3000: 188,
+        3200: 202,
+        3600: 232,
+        4100: 270
+    };
+
+    let baseTime = baseTimes[distance];
+
+    if (!baseTime) {
+        baseTime = distance * 0.061;
+    }
+
+    // 芝・ダートによる補正
+    if (surface === "ダート") {
+        baseTime *= 1.08;
+    }
+
+    // 馬場状態による補正
+    const conditionBonus = {
+        "良": 0,
+        "稍重": 1.0,
+        "重": 2.0,
+        "不良": 3.5
+    };
+
+    baseTime += conditionBonus[condition] || 0;
+
+    // レースごとのわずかなタイム変動
+    baseTime += (Math.random() - 0.5) * 2;
+
+    return baseTime;
+}
+
+// 秒数を「分:秒.小数」に変換する
+function formatRaceTime(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = (seconds % 60).toFixed(1);
+
+    return `${minutes}:${remainingSeconds.padStart(4, "0")}`;
 }
 
 // レースアニメーション終了後の処理
@@ -2079,14 +2777,44 @@ function finishRaceAnimation(results) {
     }
 }
 
+// 着差を生成する
+function generateFinishMargin(index, total) {
+
+    // 後ろの着順ほど大きな着差も出やすくする
+    const maxGap = 12 + index * 0.3;
+
+    const gap =
+        Math.pow(Math.random(), 2.2) * maxGap;
+
+    if (gap < 0.08) return "ハナ";
+    if (gap < 0.16) return "アタマ";
+    if (gap < 0.30) return "クビ";
+    if (gap < 0.55) return "1/2";
+    if (gap < 0.80) return "3/4";
+    if (gap < 1.20) return "1馬身";
+    if (gap < 1.80) return "1馬身半";
+    if (gap < 2.50) return "2馬身";
+    if (gap < 3.20) return "3馬身";
+    if (gap < 4.20) return "4馬身";
+    if (gap < 5.20) return "5馬身";
+    if (gap < 6.20) return "6馬身";
+    if (gap < 7.20) return "7馬身";
+    if (gap < 8.20) return "8馬身";
+    if (gap < 9.20) return "9馬身";
+
+    return "大差";
+}
+
 // レース結果を表示する
 function displayResults(results) {
+
     const resultList =
         document.getElementById("result-list");
 
     resultList.innerHTML = "";
 
     results.forEach((horse, index) => {
+
         const div = document.createElement("div");
 
         div.className = "result-horse";
@@ -2100,8 +2828,16 @@ function displayResults(results) {
                 ${horse.number}番 ${horse.name}
             </div>
 
-            <div>
-                ${horse.odds.toFixed(1)}倍
+            <div class="result-odds">
+            ${horse.odds.toFixed(1)}倍
+            </div>
+
+            <div class="result-margin">
+            ${
+                index === 0
+                ? `${horse.winningTime}`
+                : `${horse.margin || "—"}`
+            }
             </div>
         `;
 

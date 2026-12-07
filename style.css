@@ -1,4 +1,8 @@
 
+/* =========================
+   基本設定
+========================= */
+
 * {
     box-sizing: border-box;
 }
@@ -28,6 +32,95 @@ main {
     padding: 0 15px;
 }
 
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #888;
+    font-size: 13px;
+}
+
+
+/* =========================
+   ボタン共通
+========================= */
+
+button {
+    background: #17613c;
+    color: white;
+    border: none;
+    padding: 14px 35px;
+    border-radius: 8px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #10452a;
+}
+
+
+/* =========================
+   タイトル画面
+========================= */
+
+#title-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 30px;
+
+    background:
+        linear-gradient(
+            rgba(0, 0, 0, 0.45),
+            rgba(0, 0, 0, 0.55)
+        ),
+        url("title-background.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    color: white;
+}
+
+#title-screen h1 {
+    font-size: clamp(32px, 5vw, 60px);
+    margin-bottom: 15px;
+    text-shadow: 2px 3px 6px black;
+}
+
+#title-screen p {
+    font-size: 20px;
+    margin-bottom: 40px;
+    text-shadow: 1px 2px 5px black;
+}
+
+#game-start-button {
+    background: #087849;
+    color: white;
+    border: 2px solid white;
+    border-radius: 10px;
+    padding: 18px 55px;
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#game-start-button:hover {
+    background: #0a9b5e;
+    transform: scale(1.05);
+}
+
+
+/* =========================
+   所持金・レース数
+========================= */
+
 .status-panel {
     display: flex;
     justify-content: space-around;
@@ -49,6 +142,11 @@ main {
     color: #17613c;
 }
 
+
+/* =========================
+   レース情報
+========================= */
+
 .race-panel {
     background: #24583d;
     color: white;
@@ -66,9 +164,49 @@ main {
     margin: 0;
 }
 
+#racecourse-name {
+    font-size: 15px;
+    margin: 0 0 8px;
+    color: #d9eadf;
+    letter-spacing: 1px;
+}
+
 .subtext {
     color: #777;
     font-size: 14px;
+}
+
+
+/* =========================
+   出走表
+========================= */
+
+.horse-list-scroll {
+    height: 650px;
+    max-height: 80vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 5px;
+    margin-bottom: 15px;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior-y: contain;
+    position: relative;
+}
+
+.horse-list-scroll::-webkit-scrollbar {
+    width: 6px;
+}
+
+.horse-list-scroll::-webkit-scrollbar-thumb {
+    background: #aaa;
+    border-radius: 10px;
+}
+
+.horse-list-scroll::-webkit-scrollbar-track {
+    background: #eee;
 }
 
 .horse {
@@ -82,13 +220,6 @@ main {
     border-left: 5px solid #24583d;
 }
 
-.horse-number {
-    font-size: 20px;
-    font-weight: bold;
-    min-width: 35px;
-    text-align: center;
-}
-
 .horse-name {
     flex: 1;
     font-weight: bold;
@@ -100,124 +231,21 @@ main {
     color: #555;
 }
 
+.horse-distance {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #555;
+    background: #f3f5f3;
+    padding: 8px;
+    border-radius: 6px;
+}
+
 .odds {
     color: #b3261e;
     font-weight: bold;
     font-size: 17px;
 }
 
-footer {
-    text-align: center;
-    padding: 20px;
-    color: #888;
-    font-size: 13px;
-}
-
-@media (max-width: 500px) {
-    .horse {
-        gap: 7px;
-        padding: 11px 8px;
-    }
-
-    .horse-info {
-        font-size: 12px;
-    }
-
-    .odds {
-        font-size: 15px;
-    }
-}
-.race-control {
-    text-align: center;
-    margin: 25px 0;
-}
-
-button {
-    background: #17613c;
-    color: white;
-    border: none;
-    padding: 14px 35px;
-    border-radius: 8px;
-    font-size: 17px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-button:hover {
-    background: #10452a;
-}
-
-#result-section {
-    background: white;
-    padding: 20px;
-    border-radius: 12px;
-    margin-top: 25px;
-}
-
-.result-horse {
-    display: flex;
-    align-items: center;
-    padding: 12px;
-    border-bottom: 1px solid #ddd;
-    gap: 15px;
-}
-
-.result-rank {
-    font-size: 20px;
-    font-weight: bold;
-    min-width: 40px;
-}
-
-.result-name {
-    flex: 1;
-    font-weight: bold;
-}
-
-#next-button {
-    display: block;
-    margin: 20px auto 0;
-}
-.bet-panel {
-    background: white;
-    padding: 20px;
-    border-radius: 12px;
-    margin: 25px 0;
-}
-
-.bet-panel label {
-    display: block;
-    font-weight: bold;
-    margin: 15px 0 7px;
-}
-
-.bet-panel select,
-.bet-panel input {
-    width: 100%;
-    padding: 11px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 16px;
-}
-
-.bet-horse-select {
-    margin-top: 10px;
-}
-
-.bet-ticket {
-    padding: 12px;
-    border-bottom: 1px solid #ddd;
-    font-size: 14px;
-}
-
-.bet-ticket strong {
-    color: #17613c;
-}
-
-.bet-total {
-    text-align: right;
-    font-weight: bold;
-    margin-top: 12px;
-}
 .sort-control {
     margin: 15px 0;
 }
@@ -232,192 +260,12 @@ button:hover {
     border-radius: 6px;
     font-size: 14px;
 }
-.bet-odds {
-    margin: 15px 0;
-    padding: 12px;
-    background: #edf5ef;
-    border-radius: 8px;
-    color: #17613c;
-    font-size: 18px;
-    font-weight: bold;
-    text-align: center;
-}
-#racecourse-name {
-    font-size: 15px;
-    margin: 0 0 8px;
-    color: #d9eadf;
-    letter-spacing: 1px;
-}
-.horse-distance {
-    margin-top: 8px;
-    font-size: 13px;
-    color: #555;
-    background: #f3f5f3;
-    padding: 8px;
-    border-radius: 6px;
-}
-#payout-summary {
-    margin-top: 20px;
-    padding: 15px;
-    background: #f0f7f1;
-    border-radius: 10px;
-}
 
-.payout-ticket {
-    padding: 12px 0;
-    border-bottom: 1px solid #ddd;
-}
 
-.payout-total {
-    margin-top: 15px;
-    font-size: 20px;
-    font-weight: bold;
-    text-align: right;
-    color: #17613c;
-}
-.race-control {
-    display: flex;
-    justify-content: center;
-    margin: 30px 0;
-}
+/* =========================
+   枠番・馬番
+========================= */
 
-#start-button {
-    width: 100%;
-    max-width: 400px;
-    padding: 16px;
-    font-size: 20px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.final-summary {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 15px;
-    margin: 20px 0;
-}
-
-.final-summary > div {
-    background: white;
-    padding: 20px;
-    border-radius: 10px;
-    text-align: center;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-}
-
-.final-summary p {
-    color: #666;
-    margin-bottom: 8px;
-}
-
-.final-summary h2 {
-    font-size: 22px;
-    margin: 0;
-}
-
-#final-result-section {
-    background: #f4f7f4;
-    padding: 25px;
-    border-radius: 12px;
-    margin-top: 25px;
-}
-
-@media (max-width: 500px) {
-    .final-summary {
-        grid-template-columns: 1fr;
-    }
-}
-
-/* タイトル画面 */
-#title-screen {
-    min-height: 100vh;
-    box-sizing: border-box;
-
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-
-    text-align: center;
-    padding: 30px;
-
-    background:
-        linear-gradient(
-            rgba(0, 0, 0, 0.45),
-            rgba(0, 0, 0, 0.55)
-        ),
-        url("title-background.jpg");
-
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-
-    color: white;
-}
-
-/* タイトル文字 */
-#title-screen h1 {
-    font-size: clamp(32px, 5vw, 60px);
-    margin-bottom: 15px;
-    text-shadow: 2px 3px 6px black;
-}
-
-#title-screen p {
-    font-size: 20px;
-    margin-bottom: 40px;
-    text-shadow: 1px 2px 5px black;
-}
-
-/* ゲームスタートボタン */
-#game-start-button {
-    background: #087849;
-    color: white;
-    border: 2px solid white;
-    border-radius: 10px;
-
-    padding: 18px 55px;
-    font-size: 22px;
-    font-weight: bold;
-
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-#game-start-button:hover {
-    background: #0a9b5e;
-    transform: scale(1.05);
-}
-
-/* 全馬券の払戻一覧 */
-#official-payouts {
-    margin-top: 30px;
-    overflow-x: auto;
-}
-
-.official-payout-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: white;
-    margin-top: 15px;
-}
-
-.official-payout-table th,
-.official-payout-table td {
-    padding: 12px 8px;
-    border: 1px solid #ddd;
-    text-align: center;
-}
-
-.official-payout-table th {
-    background: #087849;
-    color: white;
-}
-
-.official-payout-table tr:nth-child(even) {
-    background: #f2f7f3;
-}
-
-/* 枠番カラー */
 .frame-1 {
     background-color: #ffffff;
     color: #222222;
@@ -458,7 +306,6 @@ button:hover {
     color: #222222;
 }
 
-/* 枠番表示 */
 .frame-number {
     display: inline-flex;
     justify-content: center;
@@ -470,7 +317,6 @@ button:hover {
     margin-right: 6px;
 }
 
-/* 枠番 */
 .horse-frame {
     width: 32px;
     min-width: 32px;
@@ -480,30 +326,50 @@ button:hover {
     align-items: center;
     font-weight: bold;
     border: 1px solid #777;
-    box-sizing: border-box;
 }
 
-/* 馬番 */
 .horse-number {
     width: 32px;
     min-width: 32px;
     text-align: center;
     font-weight: bold;
 }
-#bet-horse-inputs {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin: 15px 0;
+
+
+/* =========================
+   馬券購入
+========================= */
+
+.bet-panel {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 25px 0;
 }
 
-#bet-horse-inputs label {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    cursor: pointer;
+.bet-panel label {
+    display: block;
+    font-weight: bold;
+    margin: 15px 0 7px;
 }
-/* 馬券の選択欄 */
+
+.bet-panel select,
+.bet-panel input {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+.bet-horse-select {
+    margin-top: 10px;
+}
+
+.bet-method-section[hidden] {
+    display: none !important;
+}
+
 #bet-horse-inputs {
     display: flex;
     flex-direction: column;
@@ -511,19 +377,16 @@ button:hover {
     margin: 15px 0;
 }
 
-/* 各着順のグループ */
 .bet-choice-group h4 {
     margin-bottom: 8px;
 }
 
-/* 馬番の並び */
 .bet-choice-list {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 8px;
 }
 
-/* 選択肢 */
 .bet-choice-list label {
     display: flex;
     align-items: center;
@@ -534,14 +397,46 @@ button:hover {
     cursor: pointer;
 }
 
-/* チェックボックス */
 .bet-choice-list input[type="checkbox"] {
     width: 22px;
     height: 22px;
     cursor: pointer;
     flex-shrink: 0;
 }
-/* 購入馬券一覧の下の所持金表示 */
+
+.bet-choice-odds {
+    color: #e53935;
+    font-weight: bold;
+    margin-left: 6px;
+}
+
+.bet-odds {
+    margin: 15px 0;
+    padding: 12px;
+    background: #edf5ef;
+    border-radius: 8px;
+    color: #17613c;
+    font-size: 18px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.bet-ticket {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+    font-size: 14px;
+}
+
+.bet-ticket strong {
+    color: #17613c;
+}
+
+.bet-total {
+    text-align: right;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
 .money-display-bottom {
     margin-top: 20px;
     padding: 15px;
@@ -552,7 +447,52 @@ button:hover {
     font-size: 20px;
     font-weight: bold;
 }
-/* レースアニメーション画面 */
+
+.bet-multi-option {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    align-self: flex-start;
+    width: 100%;
+    gap: 10px;
+    margin: 12px 0;
+    text-align: left;
+    cursor: pointer;
+}
+
+.bet-multi-option input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+
+/* =========================
+   レース開始ボタン
+========================= */
+
+.race-control {
+    display: flex;
+    justify-content: center;
+    margin: 30px 0;
+}
+
+#start-button {
+    width: 100%;
+    max-width: 400px;
+    padding: 16px;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+
+/* =========================
+   レースアニメーション
+========================= */
+
 #race-animation-section {
     margin: 20px 0;
 }
@@ -566,11 +506,36 @@ button:hover {
     margin-bottom: 12px;
 }
 
+/* レースタイム */
+
+#animation-time {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #173d2b;
+    color: white;
+    padding: 12px 18px;
+    margin: 12px 0;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+#animation-race-time {
+    font-size: 24px;
+    font-family: monospace;
+    letter-spacing: 1px;
+}
+
 /* 競馬場 */
+
 #race-track {
     position: relative;
+    isolation: isolate;
     height: 440px;
     overflow: hidden;
+    border: 4px solid #654321;
+    border-radius: 8px;
+
     background: repeating-linear-gradient(
         to bottom,
         #278b43 0px,
@@ -578,11 +543,22 @@ button:hover {
         #217b3a 35px,
         #217b3a 70px
     );
-    border: 4px solid #654321;
-    border-radius: 8px;
+}
+
+/* ダートコース */
+
+#race-track[data-surface="ダート"] {
+    background: repeating-linear-gradient(
+        to bottom,
+        #b58b59 0px,
+        #b58b59 42px,
+        #a47a4c 42px,
+        #a47a4c 84px
+    );
 }
 
 /* ゴールライン */
+
 .track-label {
     position: absolute;
     right: 15px;
@@ -602,10 +578,12 @@ button:hover {
 }
 
 /* 馬の表示エリア */
+
 #animation-horses {
     position: relative;
     width: 100%;
     height: 100%;
+    z-index: 1;
 }
 
 .animated-horse {
@@ -642,14 +620,23 @@ button:hover {
     animation: none;
 }
 
-/* 走る動き */
-.animated-horse .horse-icon {
-    display: inline-block;
-    transform: scaleX(-1);
-    animation: none;
+/* レース操作ボタン */
+
+#race-animation-buttons {
+    display: flex;
+    justify-content: center;
+    margin: 18px 0;
 }
 
-/* 順位表示 */
+#race-animation-buttons button {
+    width: 100%;
+    max-width: 260px;
+    padding: 14px 12px;
+    font-size: 15px;
+}
+
+/* 現在の順位 */
+
 #animation-ranking {
     margin-top: 15px;
     padding: 12px;
@@ -658,38 +645,274 @@ button:hover {
     font-weight: bold;
     line-height: 1.8;
 }
-/* マルチのチェックボックス */
-.bet-multi-option {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    align-self: flex-start;
+
+
+/* =========================
+   トラッキングシステム
+========================= */
+
+#race-tracking-panel {
+    position: relative;
     width: 100%;
-    gap: 10px;
-    margin: 12px 0;
-    text-align: left;
-    cursor: pointer;
+    margin-top: 10px;
+    padding: 12px;
+    background: #18251e;
+    border-radius: 8px;
+    color: white;
 }
 
-/* チェックボックスのサイズ */
-.bet-multi-option input[type="checkbox"] {
-    width: 22px;
-    height: 22px;
-    margin: 0;
-    flex-shrink: 0;
-    cursor: pointer;
-}
-/* 馬券購入欄のオッズ */
-.bet-choice-odds {
-    color: #e53935;
+.tracking-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
     font-weight: bold;
-    margin-left: 6px;
+    letter-spacing: 1px;
 }
-/* レース結果画面では上部の所持金を隠す */
-.hide-money #money {
-    display: none;
+
+.tracking-live {
+    color: #ff5555;
+    font-size: 11px;
 }
-/* 大波乱イベントの特別表示 */
+
+.tracking-direction {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 10px;
+    color: #cccccc;
+}
+
+#tracking-lane {
+    position: relative;
+    width: 100%;
+    height: 150px;
+    margin-top: 5px;
+    overflow: hidden;
+    border: 1px solid #78917e;
+    border-radius: 5px;
+
+    background: linear-gradient(
+        to right,
+        #344b3c,
+        #52785a
+    );
+}
+
+/* スタート地点 */
+
+#tracking-lane::before {
+    content: "";
+    position: absolute;
+    left: 4%;
+    top: 0;
+    height: 100%;
+    border-left: 2px dashed rgba(255,255,255,0.45);
+    z-index: 1;
+}
+
+/* ゴール方向 */
+
+#tracking-lane::after {
+    content: "";
+    position: absolute;
+    right: 4%;
+    top: 0;
+    height: 100%;
+    border-left: 2px dashed #ffffff;
+    z-index: 1;
+}
+
+/* 馬番マーカー */
+
+.tracking-marker {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 2px solid #222;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: bold;
+    transform: translateX(-50%);
+    transition:
+        left 0.15s linear,
+        top 0.15s linear;
+    z-index: 2;
+}
+
+
+/* =========================
+   レース結果
+========================= */
+
+#result-section {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 25px;
+}
+
+.result-horse {
+    display: grid;
+    grid-template-columns: 45px minmax(0, 1fr) 75px 110px;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+}
+
+.result-rank {
+    font-size: 20px;
+    font-weight: bold;
+    min-width: 0;
+}
+
+.result-name {
+    min-width: 0;
+    font-weight: bold;
+}
+
+.result-odds {
+    text-align: right;
+    white-space: nowrap;
+    font-weight: bold;
+    color: #b3261e;
+}
+
+.result-margin {
+    text-align: right;
+    white-space: nowrap;
+    font-size: 14px;
+    color: #555;
+    font-weight: bold;
+}
+
+#next-button {
+    display: block;
+    margin: 20px auto 0;
+}
+
+
+/* =========================
+   払戻
+========================= */
+
+#payout-summary {
+    margin-top: 20px;
+    padding: 15px;
+    background: #f0f7f1;
+    border-radius: 10px;
+}
+
+.payout-ticket {
+    padding: 12px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+.payout-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: right;
+    color: #17613c;
+}
+
+.payout-profit {
+    font-weight: bold;
+}
+
+.payout-profit.positive {
+    color: #17613c;
+}
+
+.payout-profit.negative {
+    color: #b3261e;
+}
+
+.payout-profit.zero {
+    color: #555;
+}
+
+/* 全馬券の払戻一覧 */
+
+#official-payouts {
+    margin-top: 30px;
+    overflow-x: auto;
+}
+
+.official-payout-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    margin-top: 15px;
+}
+
+.official-payout-table th,
+.official-payout-table td {
+    padding: 12px 8px;
+    border: 1px solid #ddd;
+    text-align: center;
+}
+
+.official-payout-table th {
+    background: #087849;
+    color: white;
+}
+
+.official-payout-table tr:nth-child(even) {
+    background: #f2f7f3;
+}
+
+
+/* =========================
+   最終結果
+========================= */
+
+#final-result-section {
+    background: #f4f7f4;
+    padding: 25px;
+    border-radius: 12px;
+    margin-top: 25px;
+}
+
+.final-summary {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.final-summary > div {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.final-summary p {
+    color: #666;
+    margin-bottom: 8px;
+}
+
+.final-summary h2 {
+    font-size: 22px;
+    margin: 0;
+}
+
+
+/* =========================
+   大波乱イベント
+========================= */
+
 .big-upset-banner {
     background: linear-gradient(135deg, #8b0000, #e53935);
     color: white;
@@ -712,12 +935,34 @@ button:hover {
 
 
 /* =========================
-   スマホ表示の調整
+   所持金表示
+========================= */
+
+.hide-money #money {
+    display: none;
+}
+
+
+/* =========================
+   スマホ表示
 ========================= */
 
 @media screen and (max-width: 600px) {
 
-    .bet-panel,
+    main {
+        width: 100%;
+        max-width: 100%;
+        padding: 0 10px;
+    }
+
+    .bet-panel {
+        width: 100%;
+        min-width: 0;
+        padding: 12px;
+    }
+
+    /* 馬券の選択肢 */
+
     #bet-horse-inputs,
     .bet-choice-group {
         width: 100%;
@@ -732,158 +977,19 @@ button:hover {
     }
 
     .bet-choice-list label {
-        display: flex;
+        display: flex !important;
+        flex-direction: row !important;
         align-items: center;
         justify-content: flex-start;
-        min-width: 0;
         width: 100%;
-        padding: 8px 5px;
-        gap: 5px;
+        min-width: 0;
+        padding: 10px 8px;
+        gap: 8px;
         overflow: hidden;
     }
 
     .bet-choice-list input[type="checkbox"],
     .bet-choice-list input[type="radio"] {
-        width: 18px;
-        height: 18px;
-        flex-shrink: 0;
-        margin: 0;
-    }
-
-    .bet-choice-odds {
-        margin-left: auto;
-        font-size: 12px;
-        white-space: nowrap;
-        flex-shrink: 0;
-    }
-
-    .bet-choice-list label span {
-        min-width: 0;
-        white-space: nowrap;
-    }
-
-    main {
-        width: 100%;
-        max-width: 100%;
-        padding: 0 10px;
-    }
-
-    .bet-panel {
-        padding: 12px;
-    }
-}
-/* =========================
-   スマホ版：出走表
-========================= */
-
-@media screen and (max-width: 600px) {
-
-    /* 出走馬1頭分 */
-    .horse {
-        display: grid !important;
-
-        grid-template-columns:
-            28px
-            30px
-            minmax(0, 1fr)
-            75px;
-
-        gap: 5px;
-
-        align-items: center;
-
-        width: 100%;
-        min-width: 0;
-
-        padding: 10px 6px;
-    }
-
-    /* 枠番 */
-    .horse-frame {
-        width: 28px;
-        min-width: 28px;
-        height: 28px;
-
-        font-size: 13px;
-        margin: 0;
-    }
-
-    /* 馬番 */
-    .horse-number {
-        width: 30px;
-        min-width: 30px;
-
-        font-size: 16px;
-        padding: 0;
-    }
-
-    /* 馬名・脚質・馬場適性 */
-    .horse-name {
-        min-width: 0;
-        width: 100%;
-
-        font-size: 13px;
-        overflow-wrap: anywhere;
-    }
-
-    .horse-name .horse-info {
-        font-size: 10px;
-        text-align: left;
-
-        margin-top: 4px;
-        white-space: normal;
-    }
-
-    /* 人気・単勝オッズ */
-    .horse > .horse-info {
-        width: 75px;
-        min-width: 0;
-
-        font-size: 11px;
-        text-align: right;
-
-        white-space: nowrap;
-    }
-
-    .odds {
-        font-size: 12px;
-        margin-top: 4px;
-    }
-
-    /* 距離適性 */
-    .horse-distance {
-        grid-column: 3 / 5;
-
-        margin-top: 2px;
-        padding: 5px;
-
-        font-size: 10px;
-        text-align: left;
-    }
-}
-/* ながしを含む馬券選択欄：スマホ表示修正 */
-@media screen and (max-width: 600px) {
-
-    #bet-horse-inputs .bet-choice-list {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 8px;
-    }
-
-    #bet-horse-inputs .bet-choice-list label {
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center;
-        justify-content: flex-start;
-
-        width: 100%;
-        min-width: 0;
-        padding: 10px 8px;
-        gap: 8px;
-    }
-
-    /* チェックボックス・ラジオボタン */
-    #bet-horse-inputs .bet-choice-list label input {
         display: block;
         flex: 0 0 22px;
         width: 22px !important;
@@ -892,99 +998,195 @@ button:hover {
         padding: 0;
     }
 
-    /* 馬番・枠番 */
-    #bet-horse-inputs .bet-choice-list label span:not(.bet-choice-odds) {
+    .bet-choice-list label span:not(.bet-choice-odds) {
         display: inline-block;
         flex: 1 1 auto;
         width: auto;
         min-width: 0;
-
         white-space: nowrap !important;
         word-break: keep-all;
         overflow-wrap: normal;
-
         font-size: 14px;
     }
 
-    /* オッズ */
-    #bet-horse-inputs .bet-choice-list label .bet-choice-odds {
+    .bet-choice-list label .bet-choice-odds {
         display: inline-block;
         flex: 0 0 auto;
         width: auto;
         min-width: max-content;
-
         margin: 0 0 0 auto;
         padding: 0;
-
         white-space: nowrap !important;
         word-break: keep-all;
         overflow-wrap: normal;
-
         font-size: 13px;
-        color: #e53935;
+    }
+
+    /* 出走表 */
+
+    .horse {
+        display: grid !important;
+        grid-template-columns:
+            28px
+            30px
+            minmax(0, 1fr)
+            75px;
+        gap: 5px;
+        align-items: center;
+        width: 100%;
+        min-width: 0;
+        padding: 10px 6px;
+    }
+
+    .horse-frame {
+        width: 28px;
+        min-width: 28px;
+        height: 28px;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .horse-number {
+        width: 30px;
+        min-width: 30px;
+        font-size: 16px;
+        padding: 0;
+    }
+
+    .horse-name {
+        min-width: 0;
+        width: 100%;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .horse-name .horse-info {
+        font-size: 10px;
+        text-align: left;
+        margin-top: 4px;
+        white-space: normal;
+    }
+
+    .horse > .horse-info {
+        width: 75px;
+        min-width: 0;
+        font-size: 11px;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .odds {
+        font-size: 12px;
+        margin-top: 4px;
+    }
+
+    .horse-distance {
+        grid-column: 3 / 5;
+        margin-top: 2px;
+        padding: 5px;
+        font-size: 10px;
+        text-align: left;
+    }
+
+    /* レース画面 */
+
+    #race-track {
+        height: 440px;
+    }
+
+    #animation-time {
+        padding: 10px 12px;
+    }
+
+    #animation-race-time {
+        font-size: 21px;
+    }
+
+    #race-animation-buttons button {
+        font-size: 13px;
+        padding: 12px 6px;
+    }
+
+    /* レース結果 */
+
+    .result-horse {
+        grid-template-columns: 38px minmax(0, 1fr) 58px 85px;
+        gap: 5px;
+        padding: 12px 5px;
+    }
+
+    .result-rank {
+        font-size: 16px;
+    }
+
+    .result-name {
+        font-size: 13px;
+    }
+
+    .result-odds {
+        font-size: 13px;
+    }
+
+    .result-margin {
+        font-size: 11px;
+    }
+
+    /* 最終結果 */
+
+    .final-summary {
+        grid-template-columns: 1fr;
     }
 }
 
-/* 出走表だけをスクロール可能にする */
-.horse-list-scroll {
-    height: 650px;
-    max-height: 80vh;
-    overflow-y: auto;
-    overflow-x: hidden;
 
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    padding: 5px;
-    margin-bottom: 15px;
+/* =========================
+   小型スマホ
+========================= */
 
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
-    overscroll-behavior-y: contain;
+@media (max-width: 500px) {
+
+    .horse {
+        gap: 7px;
+        padding: 11px 8px;
+    }
+
+    .horse-info {
+        font-size: 12px;
+    }
+
+    .odds {
+        font-size: 15px;
+    }
+}
+
+/* トラッキング画面のコース */
+#tracking-lane {
     position: relative;
+    overflow: hidden;
+
+    background-color: #397d38;
+
+    background-image:
+        repeating-linear-gradient(
+            90deg,
+            transparent 0px,
+            transparent 58px,
+            rgba(255, 255, 255, 0.25) 58px,
+            rgba(255, 255, 255, 0.25) 61px
+        ),
+        repeating-linear-gradient(
+            0deg,
+            transparent 0px,
+            transparent 48px,
+            rgba(255, 255, 255, 0.35) 48px,
+            rgba(255, 255, 255, 0.35) 50px
+        );
+
+    background-size: 120px 100%, 100% 50px;
 }
 
-
-/* スクロールバー */
-.horse-list-scroll::-webkit-scrollbar {
-    width: 6px;
-}
-
-.horse-list-scroll::-webkit-scrollbar-thumb {
-    background: #aaa;
-    border-radius: 10px;
-}
-
-.horse-list-scroll::-webkit-scrollbar-track {
-    background: #eee;
-}
-/* 単勝・複勝では買い方欄を非表示 */
-.bet-method-section[hidden] {
-    display: none !important;
-}
-
-
-/* 払戻額と収支を横並びにする */
-.payout-total {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-/* 収支の色分け */
-.payout-profit {
-    font-weight: bold;
-}
-
-.payout-profit.positive {
-    color: #17613c;
-}
-
-.payout-profit.negative {
-    color: #b3261e;
-}
-
-.payout-profit.zero {
-    color: #555;
+/* レース中は基本情報を非表示 */
+body.race-running .status-panel,
+body.race-running .race-panel {
+    display: none;
 }
