@@ -1062,7 +1062,7 @@ button:hover {
 
     .horse-name .horse-info {
         font-size: 10px;
-        text-align: left;
+        text-align: right;
         margin-top: 4px;
         white-space: normal;
     }
